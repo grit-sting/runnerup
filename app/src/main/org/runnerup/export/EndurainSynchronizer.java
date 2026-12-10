@@ -26,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 import java.io.IOException;
 import java.io.StringWriter;
+import java.util.TimeZone;
 import okhttp3.Call;
 import okhttp3.MediaType;
 import okhttp3.MultipartBody;
@@ -240,6 +241,8 @@ public class EndurainSynchronizer extends DefaultSynchronizer {
       String fileBase = FileNameHelper.getExportFileNameWithModel(startTime, sport.TapiriikType());
 
       GPX gpx = new GPX(db, ExportOptions.getDefault(), simplifier);
+      // Endurain shows the track name as the activity's title.
+      gpx.setTrackName(ActivityName.of(sport, startTime, TimeZone.getDefault()));
       StringWriter writer = new StringWriter();
       gpx.export(mID, writer);
       // A retry returns the first import instead of importing twice. Hash the file, not just the

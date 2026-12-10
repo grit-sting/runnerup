@@ -40,6 +40,7 @@ public class GPX {
   private final ExportOptions exportOptions;
   private final PathSimplifier simplifier;
   private KXmlSerializer mXML;
+  private String trackName = null;
 
   public GPX(SQLiteDatabase mDB, ExportOptions exportOptions, PathSimplifier simplifier) {
     this.mDB = mDB;
@@ -48,6 +49,11 @@ public class GPX {
     simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
     this.simplifier = simplifier;
     this.exportOptions = exportOptions;
+  }
+
+  /** Names the track instead of {@code RunnerUp-<sport>-<time>}; {@code null} restores that. */
+  public void setTrackName(String trackName) {
+    this.trackName = trackName;
   }
 
   private String formatTime(long time) {
@@ -125,7 +131,7 @@ public class GPX {
         sportName = Sport.textOf(sportDbValue);
       }
 
-      mXML.text("RunnerUp-" + sportName + "-" + time);
+      mXML.text(trackName != null ? trackName : "RunnerUp-" + sportName + "-" + time);
       mXML.endTag("", "name");
       if (!cursor.isNull(1)) {
         String notes = cursor.getString(1);
