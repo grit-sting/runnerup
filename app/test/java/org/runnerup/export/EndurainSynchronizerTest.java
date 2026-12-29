@@ -1,7 +1,9 @@
 package org.runnerup.export;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.runnerup.workout.Sport;
@@ -40,5 +42,22 @@ public class EndurainSynchronizerTest {
     assertEquals("treadmill", EndurainSynchronizer.activityType(Sport.TREADMILL));
     assertEquals("strength_training", EndurainSynchronizer.activityType(Sport.GYM));
     assertEquals("workout", EndurainSynchronizer.activityType(Sport.OTHER));
+  }
+
+  @Test
+  public void retryKeyDependsOnTheFailedJob() {
+    assertEquals("runnerup-7-AB-job1", EndurainSynchronizer.retryKey("runnerup-7-AB", "job1"));
+    assertEquals(
+        EndurainSynchronizer.retryKey("runnerup-7-AB", "job1"),
+        EndurainSynchronizer.retryKey("runnerup-7-AB", "job1"));
+  }
+
+  @Test
+  public void importJobFinishes() {
+    assertTrue(EndurainSynchronizer.isFinished("succeeded"));
+    assertTrue(EndurainSynchronizer.isFinished("failed"));
+    assertFalse(EndurainSynchronizer.isFinished("queued"));
+    assertFalse(EndurainSynchronizer.isFinished("running"));
+    assertFalse(EndurainSynchronizer.isFinished(""));
   }
 }
